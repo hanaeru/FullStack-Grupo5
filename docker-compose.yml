@@ -1,0 +1,151 @@
+services:
+  # -----------------------------------------------------------
+  # CONTENEDOR 1: LA BASE DE DATOS MYSQL
+  # -----------------------------------------------------------
+  db-servicio:
+    image: mysql:8.0
+    container_name: mysql_servidor
+    environment:
+      MYSQL_ROOT_PASSWORD: clave_maestra_root
+      MYSQL_DATABASE: universidad_backend
+      MYSQL_USER: desarrollador
+      MYSQL_PASSWORD: password_seguro_123
+    ports:
+      - "3306:3306"
+    networks:
+      - red_interna_proyecto
+    volumes:
+      - persistencia_db:/var/lib/mysql
+
+  # -----------------------------------------------------------
+  # CONTENEDOR 2: EL ENTORNO DE TRABAJO JAVA/SPRING BOOT
+  # -----------------------------------------------------------
+  workspace-java:
+    image: maven:3.9-eclipse-temurin-21
+    container_name: entorno_programacion
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db-servicio
+    networks:
+      - red_interna_proyecto
+    command: tail -f /dev/null
+    volumes:
+      - ./:/app
+    working_dir: /app
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 1: AUTH
+  # -----------------------------------------------------------
+  auth-service:
+    build: ./auth-service
+    container_name: auth_service
+    ports:
+      - "8001:8001"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 2: USERS
+  # -----------------------------------------------------------
+  users-service:
+    build: ./users-service
+    container_name: users_service
+    ports:
+      - "8002:8002"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 3: ORDERS
+  # -----------------------------------------------------------
+  orders-service:
+    build: ./orders-service
+    container_name: orders_service
+    ports:
+      - "8003:8003"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 4: INVENTORY
+  # -----------------------------------------------------------
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory_service
+    ports:
+      - "8004:8004"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 5: FLEET
+  # -----------------------------------------------------------
+  fleet-service:
+    build: ./fleet-service
+    container_name: fleet_service
+    ports:
+      - "8005:8005"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 6: DRIVERS
+  # -----------------------------------------------------------
+  drivers-service:
+    build: ./drivers-service
+    container_name: drivers_service
+    ports:
+      - "8006:8006"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 7: ASSIGNMENTS
+  # -----------------------------------------------------------
+  assignments-service:
+    build: ./assignments-service
+    container_name: assignments_service
+    ports:
+      - "8007:8007"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 8: TRACKING
+  # -----------------------------------------------------------
+  tracking-service:
+    build: ./tracking-service
+    container_name: tracking_service
+    ports:
+      - "8008:8008"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 9: ROUTES
+  # -----------------------------------------------------------
+  routes-service:
+    build: ./routes-service
+    container_name: routes_service
+    ports:
+      - "8009:8009"
+    networks:
+      - red_interna_proyecto
+
+  # -----------------------------------------------------------
+  # MICROSERVICIO 10: NOTIFICATIONS
+  # -----------------------------------------------------------
+  notifications-service:
+    build: ./notifications-service
+    container_name: notifications_service
+    ports:
+      - "8010:8010"
+    networks:
+      - red_interna_proyecto
+
+networks:
+  red_interna_proyecto:
+
+volumes:
+  persistencia_db:
